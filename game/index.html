@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WICKHOUR — every wrong code burns an hour of her candle unless her memories steady the flame</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<main id="stage" aria-label="WICKHOUR escape room">
+  <canvas id="room" width="1280" height="656" aria-label="A candlelit horologist's study: one room, three locks, two interlocking chains, one candle of wax"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="panel" hidden></div>
+  <footer id="inventory-bar">
+    <span id="inventory-label">INVENTORY</span>
+    <div id="inventory-slots"></div>
+    <span id="keepsake-readout" title="Keepsake carried in"></span>
+    <span id="wax-readout" title="Candle left">🕯 12:00</span>
+    <button id="hint-button" type="button" title="A hint, once the room has stalled (H)">Hint</button>
+    <button id="restart-button" type="button" title="Restart (R)">Restart</button>
+  </footer>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
