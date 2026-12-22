@@ -85,6 +85,21 @@ html, body { margin: 0; height: 100%; background: #060d12; overflow: hidden;
 .keypad-grid button:hover { background: rgba(255, 180, 84, .28); }
 .code-display { font-size: 44px; letter-spacing: 16px; min-height: 56px; color: var(--amber);
   font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(255, 180, 84, .5); }
+.card.dawn { width: 760px; padding: 26px 34px; }
+.card.dawn h2 { font-size: 32px; }
+.card.dawn .rule { font-size: 18px; }
+.card.dawn .big-button { margin-top: 14px; font-size: 18px; padding: 10px 34px; }
+.dawn-row { display: flex; gap: 12px; margin: 16px 0 4px; }
+.dawn-choice { flex: 1; font: inherit; color: var(--bone); cursor: pointer;
+  border: 1px solid rgba(201, 151, 63, .55); border-radius: 12px;
+  background: linear-gradient(170deg, rgba(255, 180, 84, .14), rgba(242, 227, 194, .05));
+  padding: 14px 12px 12px; transition: transform .12s ease, background .12s ease; }
+.dawn-choice:hover:not(:disabled) { transform: translateY(-3px); background: rgba(255, 180, 84, .26); }
+.dawn-choice:disabled { opacity: .42; cursor: default; }
+.dawn-choice .dawn-icon { display: block; font-size: 34px; margin-bottom: 6px; }
+.dawn-choice strong { display: block; font-size: 18px; color: #ffd9a0; line-height: 1.25; }
+.dawn-choice small { display: block; font-size: 13.5px; line-height: 1.4; margin-top: 7px; opacity: .92; }
+.dawn-choice .dawn-cost { color: var(--amber); font-weight: bold; opacity: 1; }
 .shake { animation: shake .4s ease; }
 @keyframes shake { 20% { transform: translateX(-11px); } 45% { transform: translateX(9px); }
   70% { transform: translateX(-6px); } 90% { transform: translateX(3px); } }
