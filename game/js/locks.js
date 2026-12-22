@@ -6,6 +6,7 @@ import { formatWax } from './state.js';
 import { featsEarned, dawnGrade, FEATS } from './nights.js';
 import { sounds } from './audio.js';
 import { KEEPSAKES } from './career.js';
+import { dawnOptions, ENDINGS } from './dawn.js';
 
 const panel = () => document.getElementById('panel');
 
@@ -32,7 +33,9 @@ export function showTitleCard(state, career, onStart) {
     Escape before the last wick drowns in its own wax.</p>
     <p>One room. Three locks, two chains, ${state.night.minutes} minutes of light.<br>
     The cabinet's gear and the floor's counterweight meet in the grandfather clock —<br>
-    wind it last: once it ticks, the house wakes and the wax burns faster.</p>
+    wind it last: once it ticks, the house wakes and the wax burns faster.<br>
+    At dawn the open door is a choice: <strong>run</strong> with your grade, <strong>gather</strong>
+    her missing memories at 40s of wax apiece, or <strong>bank an hour</strong> for tomorrow night.</p>
     <p class="rule">Night ${state.night.index + 1} of 6,912 — ${state.night.rule.name}.<br>${state.night.rule.blurb}</p>
     <p>Click what catches your eye. Select an item below, then click where it belongs.
     Keyboard: Tab, Enter, H for a hint once you are truly stuck.</p>
@@ -41,7 +44,7 @@ export function showTitleCard(state, career, onStart) {
       const open = k.unlocked(career);
       return `<button type="button" class="keepsake${state.keepsake === k.id ? ' chosen' : ''}" data-keepsake="${k.id}" ${open ? '' : 'disabled'} title="${open ? k.blurb : 'Escape once to unlock'}">${k.icon} ${k.name}<small>${open ? k.blurb : 'Escape once to unlock'}</small></button>`;
     }).join('')}</div>
-    ${career.escapes ? `<p>Career: ${career.escapes} escape${career.escapes === 1 ? '' : 's'} · feats ${career.feats.length} of ${FEATS.length} · memories ${career.memories.length} of 6 · best dawn ${career.bestGrade}</p>` : ''}
+    ${career.escapes ? `<p>Career: ${career.escapes} escape${career.escapes === 1 ? '' : 's'} · endings ${(career.endings || []).length} of 3 · feats ${career.feats.length} of ${FEATS.length} · memories ${career.memories.length} of 6 · best dawn ${career.bestGrade}${career.bankedWax ? ` · +${career.bankedWax}s banked wax tonight` : ''}</p>` : ''}
     <button class="big-button" id="start-button" type="button">Light the candle</button>`);
   card.classList.add('title');
   let chosen = state.keepsake;
@@ -168,17 +171,49 @@ export function pressPanelKey(key) {
   return false;
 }
 
-export function showEscapeCard(state, career, recorded, onRestart) {
+// Dawn: the door stands open and the candle still burns. Three endings,
+// priced in the wax you have left — or step back in and fetch her memories
+// yourself under the ticking drain. Nothing is recorded until you choose.
+export function showDawnCard(state, onChoose, onStepBack) {
+  const options = dawnOptions(state);
   const card = showCard(`
-    <h2>Morning</h2>
-    <p class="rule">The door opens on dawn, and the candle — what's left of it — goes out on its own.</p>
+    <h2>Dawn — How Do You Leave?</h2>
+    <p class="rule">The door is open and the candle still holds
+    <strong>${formatWax(state.waxSeconds)}</strong> of wax.
+    Spend it, keep it, or leave it burning — dawn grades what remains.</p>
+    <div class="dawn-row">${options.map(o => `
+      <button type="button" class="dawn-choice" data-dawn="${o.id}" ${o.available ? '' : 'disabled'}>
+        <span class="dawn-icon">${o.icon}</span>
+        <strong>${o.name}</strong>
+        <small>${o.blurb}</small>
+        <small class="dawn-cost">${o.available ? o.detail : `${o.detail} — not enough wax`}</small>
+      </button>`).join('')}
+    </div>
+    <button class="big-button" id="dawn-back" type="button" ${state.waxSeconds > 0 ? '' : 'disabled'}>Step back in — fetch them myself</button>
+    <p><small>Back inside, the ticking house burns wax faster. The open door will offer dawn again.</small></p>`);
+  card.classList.add('dawn');
+  card.querySelectorAll('[data-dawn]').forEach(btn =>
+    btn.addEventListener('click', () => onChoose(btn.dataset.dawn)));
+  card.querySelector('#dawn-back').addEventListener('click', onStepBack);
+}
+
+export function showEscapeCard(state, career, recorded, onRestart) {
+  const ending = ENDINGS[state.ending] || ENDINGS.run;
+  const consequence = state.ending === 'gather'
+    ? 'You stayed for every last one of her — she comes home whole.'
+    : state.ending === 'bank'
+      ? 'An hour of wax stays burning behind you: tomorrow night starts sixty seconds richer.'
+      : 'You ran with the candle unspent, and the morning graded what you kept.';
+  const card = showCard(`
+    <h2>Morning — ${ending.name}</h2>
+    <p class="rule">${consequence}</p>
     <p>Dawn grade: <strong>${dawnGrade(state)}</strong> · night ${state.night.index + 1} of 6,912 — ${state.night.rule.name}.<br>
     You escaped with <strong>${formatWax(state.waxSeconds)}</strong> of wax to spare,
     ${state.wrongCodes} wrong code${state.wrongCodes === 1 ? '' : 's'} burned,
     ${state.hintsUsed} hint${state.hintsUsed === 1 ? '' : 's'} whispered.</p>
     <p>Her memories found: <strong>${state.memories.length} of 6</strong> — bring her home with you.</p>
     <p class="rule">Feats: ${featsEarned(state).map(f => f.name).join(' · ') || 'none'} (${FEATS.length} to earn across nights)</p>
-    <p>Career kept across nights: <strong>${career.escapes} escape${career.escapes === 1 ? '' : 's'}</strong> · feats ${career.feats.length} of ${FEATS.length} · memories ${career.memories.length} of 6 · best dawn ${career.bestGrade}${recorded.newFeats.length ? `<br>New feat${recorded.newFeats.length === 1 ? '' : 's'}: ${recorded.newFeats.map(f => f.name).join(' · ')}` : ''}</p>
+    <p>Career kept across nights: <strong>${career.escapes} escape${career.escapes === 1 ? '' : 's'}</strong> · endings ${(career.endings || []).length} of 3 · feats ${career.feats.length} of ${FEATS.length} · memories ${career.memories.length} of 6 · best dawn ${career.bestGrade}${recorded.newEnding ? `<br>New ending lived: ${ending.name} (${(career.endings || []).length} of 3)` : ''}${recorded.newFeats.length ? `<br>New feat${recorded.newFeats.length === 1 ? '' : 's'}: ${recorded.newFeats.map(f => f.name).join(' · ')}` : ''}</p>
     <button class="big-button" type="button">Play again</button>`, true);
   card.querySelector('button').addEventListener('click', onRestart);
 }

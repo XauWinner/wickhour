@@ -64,7 +64,7 @@ export function nightFor(index) {
   return { index: i, hour, year, minutes, rule, bellOrder, dialCode, keypadCode: year };
 }
 
-// Nine feats, earned in the room and kept across nights (localStorage career).
+// Eleven feats, earned in the room and at dawn, kept across nights (career).
 export const FEATS = [
   { id: 'clean-hands', name: 'Clean Hands', test: s => s.wrongCodes === 0 },
   { id: 'unwhispered', name: 'Unwhispered', test: s => s.hintsUsed === 0 },
@@ -75,6 +75,8 @@ export const FEATS = [
   { id: 'plain-sight', name: 'Plain Sight', test: s => s.flags.paintingSeen && s.flags.letterRead },
   { id: 'scarred', name: 'Scarred but Out', test: s => s.wrongCodes >= 3 },
   { id: 'last-minute', name: 'Last Minute', test: s => s.waxSeconds < 60 },
+  { id: 'whole', name: 'She Comes Home Whole', test: s => s.ending === 'gather' },
+  { id: 'hour-left', name: 'An Hour Left Behind', test: s => s.ending === 'bank' },
 ];
 export function featsEarned(state) {
   return state.phase === 'escaped' ? FEATS.filter(f => f.test(state)) : [];

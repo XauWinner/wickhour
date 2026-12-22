@@ -3,8 +3,12 @@
 // is a build, not a bonus: her scarf shields one extra hour-mark of wax, the teacup
 // halves the wait for a whisper and makes whispers free, the brass marble pays
 // wax for memories (and only unlocks once you have escaped once). Which keepsake
-// is right depends on tonight's house rule — that is the interlock.
+// is right depends on tonight's house rule — that is the interlock. The
+// dawn choice (dawn.js) folds in here too: which of the three endings you
+// have lived, and the hour of wax a banked dawn leaves burning for the
+// next night, which the next candle starts richer by.
 import { featsEarned, dawnGrade } from './nights.js';
+import { BANK_COST } from './dawn.js';
 
 export const KEEPSAKES = [
   { id: 'scarf', name: 'Her Scarf', icon: '🧣',
@@ -21,7 +25,8 @@ export function keepsakeById(id) { return KEEPSAKES.find(k => k.id === id) || KE
 
 const KEY = 'wickhour-career';
 export function emptyCareer() {
-  return { escapes: 0, feats: [], memories: [], bestGrade: null, lastKeepsake: 'scarf' };
+  return { escapes: 0, feats: [], memories: [], endings: [], bankedWax: 0,
+    bestGrade: null, lastKeepsake: 'scarf' };
 }
 const GRADE_RANK = ['Out by a Wick', 'Grey Morning', 'Clear Dawn', 'First Light'];
 
@@ -41,7 +46,12 @@ export function saveCareer(career, storage) {
 export function recordEscape(career, state) {
   const next = { ...career, escapes: career.escapes + 1,
     feats: [...career.feats], memories: [...career.memories],
+    endings: [...(career.endings || [])], bankedWax: career.bankedWax || 0,
     lastKeepsake: state.keepsake || career.lastKeepsake };
+  const newEnding = state.ending && !next.endings.includes(state.ending)
+    ? state.ending : null;
+  if (newEnding) next.endings.push(newEnding);
+  if (state.ending === 'bank') next.bankedWax = BANK_COST;
   const newFeats = featsEarned(state).filter(f => !next.feats.includes(f.id));
   newFeats.forEach(f => next.feats.push(f.id));
   const newMemories = state.memories.filter(id => !next.memories.includes(id));
@@ -50,5 +60,5 @@ export function recordEscape(career, state) {
   if (!next.bestGrade || GRADE_RANK.indexOf(grade) > GRADE_RANK.indexOf(next.bestGrade)) {
     next.bestGrade = grade;
   }
-  return { career: next, newFeats, newMemories, grade };
+  return { career: next, newFeats, newMemories, grade, newEnding };
 }

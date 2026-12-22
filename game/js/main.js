@@ -9,9 +9,10 @@ import { attachInput } from './input.js';
 import { sounds } from './audio.js';
 import { nightFor } from './nights.js';
 import { loadCareer, saveCareer, recordEscape, keepsakeById } from './career.js';
+import { applyDawnChoice, stepBackIn, dawnReclaims } from './dawn.js';
 import {
   closePanel, showTitleCard, showPaintingCard, showLetterCard, showNoteCard,
-  showDialLock, showKeypadLock, showEscapeCard, showDarkCard, pressPanelKey,
+  showDialLock, showKeypadLock, showDawnCard, showEscapeCard, showDarkCard, pressPanelKey,
 } from './locks.js';
 
 const canvas = document.getElementById('room');
@@ -58,11 +59,30 @@ function openPanelFor(request) {
   else if (request === 'letter') showLetterCard(state, closePanel);
   else if (request === 'dial') showDialLock(state, refresh, closePanel);
   else if (request === 'keypad') showKeypadLock(state, refresh, closePanel);
-  else if (request === 'escaped') {
-    const recorded = recordEscape(career, state);
-    career = recorded.career; saveCareer(career);
-    setTimeout(() => showEscapeCard(state, career, recorded, restart), 900);
+  else if (request === 'dawn') {
+    // Dawn is a choice, not an ending: nothing is recorded until the
+    // player runs, gathers, or banks — or steps back in for the memories.
+    setTimeout(() => showDawnCard(state, chooseDawn, stepBack), 900);
   }
+}
+
+function chooseDawn(choiceId) {
+  if (state.phase !== 'dawn') return;
+  const chosen = applyDawnChoice(state, choiceId);
+  if (!chosen) return;
+  sounds.lockOpen();
+  const recorded = recordEscape(career, state);
+  career = recorded.career; saveCareer(career);
+  refresh();
+  showEscapeCard(state, career, recorded, restart);
+}
+
+function stepBack() {
+  if (state.phase !== 'dawn' || state.waxSeconds <= 0) return;
+  stepBackIn(state);
+  closePanel();
+  say(state, 'Back into the ticking house. Her memories, fetched by hand — the open door keeps dawn waiting.', performance.now());
+  refresh();
 }
 
 function touch(hotspotId) {
@@ -91,6 +111,14 @@ function askHint() {
 function applyKeepsake() {
   // Her scarf shields one extra hour-mark of wax for the whole night.
   if (state.keepsake === 'scarf') { state.waxSeconds += 60; state.waxStartSeconds += 60; }
+  // An hour banked at a previous dawn is still burning: this candle
+  // starts richer by it, once, and the bank empties.
+  if (career.bankedWax) {
+    state.waxSeconds += career.bankedWax;
+    state.waxStartSeconds += career.bankedWax;
+    career = { ...career, bankedWax: 0 };
+    saveCareer(career);
+  }
 }
 function restart() {
   darkCardShown = false;
@@ -144,6 +172,12 @@ function frame(nowMs) {
     state.secondsSinceProgress += dt;
     refresh();
   }
+  if (dawnReclaims(state)) {
+    // Last wax gone with the door open: dawn, not the dark — run is open.
+    say(state, 'The candle dies, but the door stands open. Dawn takes what is left: run.', nowMs);
+    showDawnCard(state, chooseDawn, stepBack);
+    refresh();
+  }
   if (state.phase === 'dark' && !darkCardShown) {
     darkCardShown = true;
     sounds.candleOut();
@@ -176,8 +210,10 @@ if (shot) {
   // progress: a later night proves the deal — Listening House, 3:05, 1877, bells right-to-left
   if (shot === 'progress') { state.night = nightFor(335); state.bellProgress = [...state.night.bellOrder]; state.dialDigits = [...state.night.dialCode]; state.memories = ['window', 'bookshelf', 'globe', 'plant', 'rug']; state.waxSeconds = state.waxStartSeconds - 330; say(state, 'The clock ticks, wax burns faster — memories give it back here.', performance.now() + 60000); }
   if (shot === 'keypad') { state.waxSeconds = state.waxStartSeconds - 210; state.keypadEntry = state.night.keypadCode.slice(0, 2); showKeypadLock(state, refresh, closePanel); }
-  if (shot === 'escape') { state.flags.keypadSolved = true; state.flags.doorOpen = true; state.phase = 'escaped'; state.waxSeconds = state.waxStartSeconds - 240; state.memories = ['window', 'bookshelf', 'globe', 'plant', 'rug', 'coatstand']; const demo = { ...career, escapes: 1, feats: ['clean-hands', 'unwhispered', 'half-candle', 'clockwinder', 'bellringer', 'plain-sight'], memories: state.memories, bestGrade: 'First Light' }; setTimeout(() => showEscapeCard(state, demo, { newFeats: [], newMemories: [], grade: 'First Light' }, restart), 300); }
-  if (shot === 'cover') say(state, 'She left at the hour the clocks stopped — two chains, one candle, and every wrong code burns an hour unless her memories steady the flame.', performance.now() + 60000);
+  // escape: dawn itself — door open, 4 of 6 memories carried, wax still lit,
+  // three endings priced on the card (gather the missing two for 80s, bank 60s)
+  if (shot === 'escape') { state.flags.keypadSolved = true; state.flags.doorOpen = true; state.phase = 'dawn'; state.waxSeconds = state.waxStartSeconds - 240; state.memories = ['window', 'bookshelf', 'globe', 'plant']; setTimeout(() => showDawnCard(state, chooseDawn, stepBack), 300); }
+  if (shot === 'cover') say(state, 'She left at the hour the clocks stopped — two chains, one candle, wrong codes burn an hour, and at dawn: run, gather, or bank an hour.', performance.now() + 60000);
   refresh();
 } else showTitleCard(state, career, begin);
 refresh();

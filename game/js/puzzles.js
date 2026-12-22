@@ -20,7 +20,7 @@ export const HINTS = [
   'The crank fits the floorboard ring under the rug. Something heavy sleeps below.',
   'The clock needs both chains: the gear from the cabinet, the counterweight from the floor. Wind it last — ticking burns wax faster.',
   'A brass key wants a drawer. The torn note asks for a year; her letter is dated.',
-  'Keypad first, then the iron key. Morning is on the other side.',
+  'Keypad first, then the iron key. At dawn: run, gather her memories at 40s apiece, or bank an hour for tomorrow.',
 ];
 
 export function hintFor(state) {
@@ -182,14 +182,24 @@ export function examineHotspot(state, hotspotId, nowMs) {
         return tell('Dead brass. The house only wakes when its grandfather clock ticks — gear from the cabinet, counterweight from under the floor.');
       sounds.click(); return 'keypad';
     case 'door':
-      if (f.doorOpen) return tell('Morning. Go.');
+      if (f.doorOpen) {
+        // Stepped back in after refusing dawn: the open door offers the
+        // choice again, at whatever wax the return trip left you.
+        state.phase = 'dawn'; state.selectedItem = null;
+        say(state, 'Dawn again — run, gather, or bank an hour. The candle is still lit.', nowMs);
+        sounds.doorCreak();
+        return 'dawn';
+      }
       if (!f.keypadSolved)
         return tell('Bolted, and the keypad beside it glows red. A red keypad and an empty keyhole guard this door — the iron bolt is the last of the three locks.');
       if (held === 'ironKey') {
-        f.doorOpen = true; state.phase = 'escaped'; state.selectedItem = null;
-        say(state, 'Morning, at last. The candle goes out on its own.', nowMs);
+        // The door opens on dawn, but dawn is a choice, not an ending:
+        // run with the grade, gather her missing memories at 40s apiece,
+        // or bank an hour of wax into tomorrow night (dawn.js).
+        f.doorOpen = true; state.phase = 'dawn'; state.selectedItem = null;
+        say(state, 'Morning, at last — but the candle is still lit. Dawn asks how you leave.', nowMs);
         sounds.doorCreak(); setTimeout(() => sounds.lockOpen(), 350);
-        return 'escaped';
+        return 'dawn';
       }
       return tell(hasItem(state, 'ironKey')
         ? 'The keypad is green. Select the Iron Key, then click the door.'

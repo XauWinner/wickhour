@@ -397,6 +397,14 @@ export function drawRoom(ctx, state, hovered, timeMs) {
     ctx.strokeStyle = BRASS; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.arc(108 + i * 20, 62, 6, 0, Math.PI * 2); ctx.stroke();
   }
+  // dawn plaque under the memories: the endgame choice, priced all night —
+  // memories are free now, forty seconds apiece at dawn; an hour banks forward
+  ctx.font = 'bold 12px Georgia'; ctx.textAlign = 'left';
+  const dawnPlaque = 'DAWN: RUN · GATHER 40s/MEMORY · BANK 60s';
+  const dpw = ctx.measureText(dawnPlaque).width + 20;
+  rect(ctx, 24, 78, dpw, 24, 'rgba(42,28,12,.92)');
+  ctx.strokeStyle = BRASS; ctx.lineWidth = 1.5; ctx.strokeRect(24, 78, dpw, 24);
+  ctx.fillStyle = AMBER; ctx.fillText(dawnPlaque, 34, 94);
   // first-thirty-seconds beacon: the painting breathes until first examined
   if (state.phase === 'playing' && !state.flags.paintingSeen) {
     const pulse = 0.35 + Math.sin(timeMs / 420) * 0.25;

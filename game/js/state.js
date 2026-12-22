@@ -10,7 +10,9 @@ import { nightFor } from './nights.js';
 export function createGameState(nightIndex = 0) {
   const night = nightFor(nightIndex);
   return {
-    phase: 'title',              // title | playing | escaped | dark
+    phase: 'title',              // title | playing | dawn | escaped | dark
+    ending: null,                // run | gather | bank — chosen at dawn (dawn.js)
+    dawnVisits: 0,               // times dawn was refused to step back in
     night, waxStartSeconds: night.minutes * 60,
     waxSeconds: night.minutes * 60,
     inventory: [],               // item ids, in the order found
