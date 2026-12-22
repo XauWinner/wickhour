@@ -1,7 +1,7 @@
-// WICKHOUR — an escape room in one candlelit frame (Node 22, standard library only).
-// Every wrong code burns an hour of her candle unless her memories steady
-// the flame: carry out as many of her 6 memories as it allows · two
-// interlocking chains · 6,912 nights.
+// WICKHOUR — every wrong code burns an hour of her candle unless her
+// memories steady the flame: at dawn run, gather her missing memories at
+// 40s apiece, or bank an hour · two chains · 6,912 nights.
+// (An escape room in one candlelit frame; Node 22, standard library only.)
 // Chain A: painting hour → dial cabinet → gear + drawer → keypad year → door.
 // Chain B: painted bells → hollow book → crank → floorboard counterweight.
 // They meet in the grandfather clock; once it ticks, the wax burns faster.

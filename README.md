@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/XauWinner/wickhour/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 [![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/XauWinner/wickhour/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 
-WICKHOUR — every wrong code burns an hour of her candle unless her memories steady the flame: carry out as many of her 6 memories as it allows · two interlocking chains · 6,912 nights
+WICKHOUR — every wrong code burns an hour of her candle unless her memories steady the flame: at dawn run, gather her missing memories at 40s apiece, or bank an hour · two chains · 6,912 nights
 
 ## Run it
 
